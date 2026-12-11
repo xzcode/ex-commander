@@ -19,4 +19,4 @@ The public repository is intended to be the upstream for shared functionality. P
 
 ## Current status
 
-Initial documentation only. Source import, full audit, license selection/verification and clean-room build remain outstanding.
+The initial source snapshot has been inventoried, matched against its pinned Git blob hashes, and sanitized in an isolated staging directory. A preliminary dependency-license review is recorded in [DEPENDENCIES.md](DEPENDENCIES.md). Public CI and release-artifact notice review remain required. The source license is Apache-2.0, following the initial project proposal. Do not infer production readiness.

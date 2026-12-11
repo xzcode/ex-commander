@@ -2,22 +2,60 @@
 
 Self-hosted remote computer management for AI agents and human operators.
 
-[简体中文](README.zh-CN.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md)
+[简体中文](README.zh-CN.md) · [Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [MCP tools](docs/MCP_TOOLS.md) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md)
 
-> **Pre-release:** The public repository is being initialized. Source migration, license review, build verification and releases are not yet complete. There is no installable public version at this stage.
+> Pre-release source snapshot. Public build, deployment and cross-platform client verification are separate acceptance gates.
 
-## Project scope
+## Features
 
-- Manage multiple explicitly authorized Linux, macOS and Windows computers.
-- Connect via SSH/SFTP or an outbound agent for devices behind NAT.
-- Provide MCP tools for terminals, files, search and authorized remote tasks.
-- Offer a web administration console, scoped permissions, OAuth and personal access tokens.
-- Support self-hosted deployment, audit logs and encrypted backups.
+- Multi-host SSH/SFTP, reverse SSH and native outbound Agent transports.
+- Web console with interactive terminal, file management, editor and progressive search.
+- Explicit per-host read, write and execution grants, personal tokens, OAuth with PKCE and opt-in dynamic registration.
+- Streamable HTTP MCP and local stdio bridge, audit metadata and encrypted backups.
+- Authorized Linux/macOS/Windows device pairing; native mode does not need inbound SSH.
+- Chunked and provider-reference uploads with administrator-configurable whole-file limits (default 5 GB), and image tool results.
+- Optional Linux root Agent enrollment, disabled by default for normal pairing.
+
+## Start with Docker Compose
+
+Prerequisites: Docker Engine, Docker Compose, OpenSSL. Use a trusted checkout and review the security guidance.
+
+```bash
+bash scripts/init.sh
+bash scripts/deploy.sh
+```
+
+The default origin is http://localhost:3100. The bootstrap username is `admin`; the generated password is in the protected deployment file `secrets/admin_password`. Never commit secrets. For remote access configure your own HTTPS origin in `.env` and consult [Deployment](docs/DEPLOYMENT.md). Keep MongoDB private.
+
+## Connect authorized devices
+
+Add SSH credentials, verify the remote SSH host key, configure allowed roots and grant only the required capabilities. For outbound native agents use the console's single-use pairing invitation, with explicit device-owner consent and administrator confirmation.
+
+See [Native Agent](docs/NATIVE_AGENT.md), [Quick pairing](docs/QUICK_PAIRING.md), [Agent lifecycle](docs/AGENT_AUTOSTART.md) and [Reverse SSH agent](docs/AGENT_MODE.md).
+
+## Connect MCP clients
+
+Use your own `https://mcp.example.com/mcp` endpoint (replace the example domain). Authenticate with a scoped bearer token or configured OAuth client. See [MCP tools](docs/MCP_TOOLS.md) and [ChatGPT OAuth guide](docs/CHATGPT_OAUTH_DCR.md). Specific client compatibility must be tested independently.
+
+## Development
+
+Node.js 22.16+.
+
+```bash
+npm ci
+npm run typecheck
+npm run build
+npm test
+```
+
+Integration tests require disposable, explicitly configured fixtures. Never point them at production. The CI workflow checks code, fixtures, browser behavior and backup/restore.
 
 ## Security
 
-Only connect systems you own or are authorized to administer. Remote execution has the privileges of the configured OS account and is not a filesystem sandbox. Use least-privileged accounts and explicitly authorize each host and client. Do not expose credentials or private deployment configuration.
+This project is for devices you own or are explicitly authorized to manage. An exec grant is shell authority as the configured OS account, not a directory sandbox. Root execution requires separate opt-in. Protect secrets, use TLS and least-privileged accounts. See [security boundaries](docs/SECURITY.md) and [migration and backup](docs/MIGRATION.md).
 
-## Status
+This source snapshot is not a claim of production readiness or cross-platform verification.
 
-M0: public repository initialization and sanitized source migration. The roadmap is a plan, not a statement of implemented or verified public features.
+## License / 许可证
+
+Apache-2.0 — see [LICENSE](LICENSE). Third-party dependencies retain their own licenses.

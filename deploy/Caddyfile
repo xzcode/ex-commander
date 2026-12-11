@@ -1,0 +1,10 @@
+{$MCP_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy server:3100 {
+    header_up Host {$MCP_DOMAIN}
+  }
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    Referrer-Policy "same-origin"
+  }
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>连接设备 · Remote Commander</title>
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/pair/pair.css">
+  <script src="/pair/pair.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <div class="identity"><span class="mark">RC</span><span>REMOTE COMMANDER <small>SECURE DEVICE PAIRING</small></span></div>
+    <div class="panel">
+      <div class="eyebrow">QUICK CONNECT · 安全配对</div>
+      <h1>连接这台电脑</h1>
+      <p class="lead">无需固定公网 IP、端口转发或手动配置服务器地址。原生 Agent 主动连接自托管控制中心，不依赖 SSH。</p>
+      <div id="missing" class="warning" hidden>接入链接无效或缺少配对码。请让管理员从后台重新生成链接。</div>
+      <section id="steps" hidden>
+        <div class="warning">仅在你拥有或明确获授权管理的电脑上执行。一条命令自动检测 Node.js；缺少时会询问是否下载安装，然后启动 Agent。<strong>无需安装 SSH、配置 SSH 账号或开放入站端口。</strong>设备所有者必须明确授权。</div>
+        <h2>1. 在这台电脑打开终端</h2>
+        <div class="tabs"><button id="unixBtn" class="selected" type="button">macOS / Linux</button><button id="linuxRootOnceBtn" type="button">Linux sudo 一次接入（root）</button><button id="windowsBtn" type="button">Windows PowerShell</button></div>
+        <div class="codearea"><code id="command"></code><button id="copyCommand" type="button">复制命令</button></div>
+        <p class="hint">命令下载公开可审查的启动脚本。缺少 Node.js 时，征得同意后从 nodejs.org 下载、校验 SHA-256，并安装到当前用户目录；普通模式无需管理员权限，不会安装 SSH。</p>
+        <p class="warning" id="rootOnceWarning" hidden>高风险：仅用于自有 Linux 服务器。一次 sudo 命令会在 root 主目录独立配对，首次输入 ENABLE_ROOT_AGENT 并经后台核对 6 位码后，自动安装 systemd 系统服务。此后重启、断网自动恢复，无需重复配对。此 root Agent 的文件根可跟随后台主机授权目录变化，普通用户 Agent 仍维持本地根限制。拥有该主机 exec 授权的 MCP 客户端可能执行完整 root 命令；初始 exec 仍关闭。</p>
+        <h2>2. 输入一次性配对码</h2>
+        <p>程序询问时，将下面的配对码粘贴到终端，随后按提示明确授权。完成一次配对后，系统会保存设备专属令牌，不再重复使用配对码。</p>
+        <div class="codearea"><code id="invite"></code><button id="copyInvite" type="button">复制配对码</button></div>
+        <h2>3. 等待管理员确认</h2>
+        <p>终端将显示一个 <strong>6 位设备确认码</strong>。由管理员在后台核对并批准，连接即自动建立。</p>
+        <h2>4. 配对完成后设置登录自启（可选）</h2>
+        <p>网络掉线后 Agent 会自动重连。以下命令在完成配对后运行，设置当前用户登录自启、进程退出自动恢复；操作前会请求用户明确授权。</p>
+        <div class="tabs"><button id="macAutostart" class="selected" type="button">macOS</button><button id="linuxAutostart" type="button">Linux</button><button id="linuxSudoAutostart" type="button">Linux sudo（高级）</button><button id="rootAutostart" type="button">Linux root（高级）</button><button id="windowsAutostart" type="button">Windows</button></div>
+        <p>① 设置登录自启</p>
+        <div class="codearea"><code id="startupInstall"></code><button id="copyStartupInstall" type="button">复制设置命令</button></div>
+        <p>② 查看启动项状态</p>
+        <div class="codearea"><code id="startupStatus"></code><button id="copyStartupStatus" type="button">复制查看状态</button></div>
+        <p>③ 取消登录自启</p>
+        <div class="codearea"><code id="startupRemove"></code><button id="copyStartupRemove" type="button">复制取消自启</button></div>
+        <p class="hint" id="startupWarning">普通用户模式：macOS 使用 LaunchAgent；Linux 使用 systemd 用户服务；Windows 使用当前用户登录启动项。请在目标电脑使用配对时的同一个账号运行。关机、休眠期间不会在线。</p>
+         <p class="warning" id="sudoWarning" hidden>Linux sudo 高级模式：仍然以普通用户运行，通过 NoNewPrivileges=false 让 sudo 遵循系统现有 sudoers 策略。不会自动给 agent 授予 sudo 权限；安装需要输入 ENABLE_AGENT_SUDO。只有明确授权的 MCP 客户端才能执行终端操作。</p>
+         <p class="warning" id="rootWarning" hidden>高风险 Linux root 模式：必须先在目标服务器上以 root 账号<strong>单独配对</strong>，再在 root 终端运行这里的命令。将安装系统级开机自启服务。具有终端执行权限的 MCP 客户端可能获得全部 root 权限，安装须输入 ENABLE_ROOT_AGENT。</p>
+        <h2>5. 已配对设备升级 PTY 终端（Linux/macOS，可选）</h2>
+        <p class="hint">旧 Agent 无需重新配对。在原配对普通用户的终端运行，Python 3 必须可用；脚本将备份旧版 Agent、保留 Token，并在同一账号下请求更新。请勿使用 sudo。</p>
+        <div class="codearea"><code id="ptyUpgradeCommand"></code><button id="copyPtyUpgrade" type="button">复制 PTY 升级命令</button></div>
+        <p class="hint">如果原 Agent 使用 18443 端口配对，请从相同地址打开本页面再复制升级命令。</p>
+        <p class="hint">为了安全，邀请链接仅短时间有效且只能使用一次；配对码放在网址的 # 之后，不会发送到网站访问日志。</p>
+      </section>
+    </div>
+    <div class="footer">Secure outbound WSS · Native Agent · Administrator approval</div>
+  </main>
+</body>
+</html>

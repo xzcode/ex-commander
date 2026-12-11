@@ -1,0 +1,13 @@
+{
+  "name": "ex-commander", "version": "0.1.0", "private": true, "type": "module",
+  "workspaces": ["apps/server", "apps/web"], "engines": { "node": ">=22.16.0" },
+  "scripts": {
+    "build": "npm run build -w apps/server && npm run build -w apps/web",
+    "typecheck": "npm run typecheck --workspaces", "test": "npm run test -w apps/server",
+    "test:integration": "npm run test:integration -w apps/server",
+    "test:browser": "playwright test -c tests/browser/playwright.config.ts",
+    "dev:server": "npm run dev -w apps/server", "dev:web": "npm run dev -w apps/web",
+    "start": "node apps/server/dist/index.js", "commander": "node apps/server/dist/cli.js"
+  },
+  "devDependencies": { "@playwright/test": "^1.56.1" }
+}

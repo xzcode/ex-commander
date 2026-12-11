@@ -1,0 +1,76 @@
+name: remote-commander
+services:
+  server:
+    build: .
+    image: ex-commander:${RCM_VERSION:-0.1.0}
+    restart: unless-stopped
+    user: "${RCM_UID:-1000}:${RCM_GID:-1000}"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=768m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 768m
+    stop_grace_period: 15s
+    ports:
+      - "127.0.0.1:${PORT:-3100}:3100"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3100
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3100}
+      MONGO_URI: mongodb://commander@mongo:27017/remote_commander?authSource=remote_commander
+      MONGO_DB: remote_commander
+      MONGO_PASSWORD_FILE: /run/secrets/mongo_app_password
+      MASTER_KEY_FILE: /run/secrets/master_key
+      BOOTSTRAP_PASSWORD_FILE: /run/secrets/admin_password
+      BOOTSTRAP_USERNAME: ${BOOTSTRAP_USERNAME:-admin}
+      BACKUP_PASSPHRASE_FILE: /run/secrets/backup_passphrase
+      OAUTH_REDIRECT_HOSTS: ${OAUTH_REDIRECT_HOSTS:-}
+      SECONDARY_PUBLIC_URL: ${SECONDARY_PUBLIC_URL:-}
+      REVERSE_PROXY: ${REVERSE_PROXY:-false}
+    secrets: [master_key, mongo_app_password, admin_password, backup_passphrase]
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      mongo:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    command: [mongod, --auth, --wiredTigerCacheSizeGB, "0.25", --bind_ip_all]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: rcm-root
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_root_password
+      MONGO_INITDB_DATABASE: remote_commander
+    secrets: [mongo_root_password, mongo_app_password]
+    volumes:
+      - mongo_data:/data/db
+      - ./deploy/mongo-init.js:/docker-entrypoint-initdb.d/01-commander.js:ro
+    mem_limit: 768m
+    pids_limit: 256
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "if (!db.adminCommand({ping:1}).ok) quit(1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+volumes:
+  mongo_data:
+secrets:
+  master_key:
+    file: ./secrets/master_key
+  mongo_app_password:
+    file: ./secrets/mongo_app_password
+  mongo_root_password:
+    file: ./secrets/mongo_root_password
+  admin_password:
+    file: ./secrets/admin_password
+  backup_passphrase:
+    file: ./secrets/backup_passphrase

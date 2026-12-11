@@ -1,6 +1,6 @@
 # Roadmap / 开发路线图
 
-Status: M0 in progress. Milestones describe planned work, not completed public features.
+Status: M0 source migration in progress; verification pending. Milestones describe planned work, not completed public features.
 
 | Milestone | Scope | Status |
 |---|---|---|

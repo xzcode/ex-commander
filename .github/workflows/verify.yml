@@ -1,0 +1,194 @@
+name: Verify implementation
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+    paths-ignore: ['docs/**', 'README.md', 'README.zh-CN.md', 'AGENTS.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: remote-commander-verify-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mongo:
+        image: mongo:8.0
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies and bootstrap lockfile once
+        run: |
+          if [[ -f package-lock.json ]]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          if ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add package-lock.json
+            git commit -m 'build: lock verified dependency resolution [skip ci]'
+            git push origin HEAD:master
+          fi
+      - name: Type-check and build all application modules
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          npm run typecheck 2>&1 | tee reports/typecheck.log
+          npm run build 2>&1 | tee reports/build.log
+      - name: Validate one-command installers
+        run: |
+          set -euo pipefail
+          bash -n apps/web/public/agent/bootstrap.sh
+          bash -n apps/web/public/agent/autostart.sh
+          bash -n apps/web/public/agent/autostart-root.sh
+          bash -n apps/web/public/agent/root-file-roots.sh
+          bash -n apps/web/public/agent/upgrade.sh
+          python3 -c 'import ast; ast.parse(open("apps/web/public/agent/native-pty.py", encoding="utf-8").read())'
+          cmp apps/web/public/agent/native-pty.py agent/native-pty.py
+          cmp apps/web/public/agent/remote-commander-native.mjs agent/remote-commander-native.mjs
+          node --check apps/web/public/agent/quick-pair.mjs
+          node --check apps/web/public/agent/remote-commander-native.mjs
+          node --check apps/web/public/pair/pair.js
+          if command -v pwsh >/dev/null 2>&1; then
+            pwsh -NoProfile -Command '$errors = $null; foreach ($file in @("apps/web/public/agent/bootstrap.ps1","apps/web/public/agent/autostart.ps1")) { [System.Management.Automation.Language.Parser]::ParseFile($file, [ref]$null, [ref]$errors) | Out-Null }; if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }'
+          else
+            echo "pwsh not available: PowerShell syntax verification deferred to Windows"
+          fi
+      - name: Verify explicit root Agent startup in a disposable container
+        run: |
+          docker run --rm --network none -e RCM_ROOT_FIXTURE=1 \
+            -v "$PWD/apps/web/public/agent/autostart-root.sh:/tmp/rcm-root.sh:ro" \
+            -v "$PWD/tests/agent/root-autostart-fixture.sh:/tmp/rcm-root-fixture.sh:ro" \
+            node:22-bookworm-slim bash /tmp/rcm-root-fixture.sh
+      - name: Verify one-shot root pairing and systemd enrollment in disposable container
+        run: |
+          docker run --rm --network none -e RCM_ROOT_FIXTURE=1 \
+            -v "$PWD/apps/web/public/agent:/tmp/agent:ro" \
+            -v "$PWD/tests/agent/root-one-shot-fixture.mjs:/tmp/rcm-root-once-fixture.mjs:ro" \
+            node:22-bookworm-slim node /tmp/rcm-root-once-fixture.mjs
+      - name: Verify existing root Agent file grants opt-in without touching real hosts
+        run: |
+          docker run --rm --network none -e RCM_ROOT_FIXTURE=1 \
+            -v "$PWD/apps/web/public/agent/root-file-roots.sh:/tmp/rcm-root-file-roots.sh:ro" \
+            -v "$PWD/tests/agent/root-file-roots-fixture.sh:/tmp/rcm-root-file-roots-fixture.sh:ro" \
+            node:22-bookworm-slim bash /tmp/rcm-root-file-roots-fixture.sh
+      - name: Verify native root file RPC policy and symlink boundaries in isolation
+        run: |
+          docker run --rm --network none -e RCM_ROOT_FIXTURE=1 \
+            -v "$PWD/apps/web/public/agent/remote-commander-native.mjs:/tmp/remote-commander-native.mjs:ro" \
+            -v "$PWD/tests/agent/native-file-roots-fixture.mjs:/tmp/rcm-native-file-roots-fixture.mjs:ro" \
+            node:22-bookworm-slim node /tmp/rcm-native-file-roots-fixture.mjs
+      - name: Verify ordinary-user sudo opt-in does not silently enable privileges
+        run: |
+          bash tests/agent/user-sudo-autostart-fixture.sh
+      - name: Verify Linux/macOS Native PTY behavior
+        run: |
+          node --test tests/agent/native-pty.test.mjs
+      - name: Prepare disposable SSH fixture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rcm-fixture"
+          ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/rcm-fixture/id_ed25519"
+          docker build -t rcm-ssh-test apps/server/test/ssh
+          docker run -d --name rcm-ssh-fixture -p 127.0.0.1:22222:22 -v "$RUNNER_TEMP/rcm-fixture/id_ed25519.pub:/run/test_key.pub:ro" rcm-ssh-test
+          for i in $(seq 1 30); do
+            if docker exec rcm-ssh-fixture test -f /run/sshd.pid; then break; fi
+            sleep 1
+          done
+          fp=$(docker exec rcm-ssh-fixture ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256 | awk '{print $2}')
+          printf 'INTEGRATION_SSH_KEY=%s\n' "$RUNNER_TEMP/rcm-fixture/id_ed25519" >> "$GITHUB_ENV"
+          printf 'INTEGRATION_SSH_FINGERPRINT=%s\n' "$fp" >> "$GITHUB_ENV"
+      - name: Unit and integration verification
+        id: integration
+        continue-on-error: true
+        env:
+          INTEGRATION_MONGO_URI: mongodb://127.0.0.1:27017
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee reports/unit.log
+          npm run test:integration 2>&1 | tee reports/integration.log
+      - name: Build deployment image and start an isolated Compose stack
+        env:
+          OAUTH_REDIRECT_HOSTS: chatgpt.com
+        run: |
+          set -euo pipefail
+          docker build -t ex-commander:0.1.0 .
+          bash scripts/init.sh
+          docker compose config --quiet
+          docker compose up -d --no-build
+          docker network connect remote-commander_default rcm-ssh-fixture
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3100/health/ready > reports/health.json; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:3100/health/ready
+          curl -fsS http://localhost:3100/.well-known/oauth-authorization-server | grep -Fq '"registration_endpoint"'
+      - name: Browser console, editor and terminal verification
+        id: browser
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx playwright install --with-deps chromium
+          npm run test:browser 2>&1 | tee reports/browser.log
+      - name: Diagnose browser failures without logging credential contents
+        if: failure()
+        run: |
+          docker compose ps || true
+          docker compose logs --no-color --tail 70 server || true
+          tail -n 75 reports/browser.log || true
+      - name: Exercise offline deployment backup and restore
+        run: |
+          set -euo pipefail
+          bash scripts/backup.sh
+          backup=$(find backups -maxdepth 1 -name '*.rcmb' -type f | sort | head -1)
+          bash scripts/restore.sh "$backup" --replace
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3100/health/ready > reports/restored-health.json; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:3100/health/ready
+      - name: Package source and build metadata without secrets
+        if: always()
+        run: |
+          mkdir -p reports
+          git rev-parse HEAD > reports/source-commit.txt
+          git archive --format=tar.gz HEAD > reports/remote-commander-source.tar.gz
+          docker compose ps > reports/compose-status.txt 2>&1 || true
+      # Artifact upload is disabled while the repository's GitHub Actions storage quota is exhausted.
+      # Logs and the job summary remain available on the workflow run page.
+      - name: Write non-secret verification summary
+        if: always()
+        run: |
+          {
+            echo '## Remote Commander verification'
+            echo 'Source: '"`git rev-parse --short HEAD`"''
+            for name in typecheck build unit integration browser; do
+              if [ -f "reports/$name.log" ]; then
+                echo "- $name: log recorded"
+              fi
+            done
+            echo 'Container smoke and backup checks are recorded in the job logs.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Enforce all verification outcomes
+        if: always()
+        env:
+          INTEGRATION_OUTCOME: ${{ steps.integration.outcome }}
+          BROWSER_OUTCOME: ${{ steps.browser.outcome }}
+        run: |
+          echo "Integration phase: $INTEGRATION_OUTCOME"
+          echo "Browser phase: $BROWSER_OUTCOME"
+          if [[ "$INTEGRATION_OUTCOME" != "success" || "$BROWSER_OUTCOME" != "success" ]]; then exit 1; fi
+      - name: Remove disposable environments
+        if: always()
+        run: |
+          docker compose down -v --remove-orphans || true
+          docker rm -f rcm-ssh-fixture || true
+          rm -rf secrets backups
