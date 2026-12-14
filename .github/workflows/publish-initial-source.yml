@@ -1,0 +1,78 @@
+name: Publish initial source release v0.1.0
+on:
+  push:
+    branches: ['release/v0.1.0']
+permissions:
+  contents: read
+concurrency:
+  group: ex-commander-initial-source-v0.1.0
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'xzcode/ex-commander'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_SHA: 44941d345a566d535f6acb22d035bc36d40bc6b5
+      VERIFIED_RUN: '49240368148'
+      TAG: v0.1.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 44941d345a566d535f6acb22d035bc36d40bc6b5
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact source and successful master CI
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$SOURCE_SHA" ]]
+          [[ "$(node -p "require('./package.json').version")" == "${TAG#v}" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFIED_RUN" |
+            jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .head_branch == "master" and .status == "completed" and .conclusion == "success" and .name == "Verify implementation"' >/dev/null
+          git merge-base --is-ancestor "$SOURCE_SHA" origin/master
+      - name: Publish first public source release
+        run: |
+          set -euo pipefail
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            [[ "$(git rev-list -n 1 "$TAG")" == "$SOURCE_SHA" ]] || { echo "Tag already points to another commit"; exit 1; }
+          fi
+          if gh release view "$TAG" --json isDraft >/dev/null 2>&1; then
+            echo "A release with this tag already exists; refusing to overwrite it."
+            exit 1
+          fi
+          cat > /tmp/release-notes.md <<'NOTES'
+          # EX Commander 0.1.0
+
+          First public source release of the self-hosted remote computer management platform, based on the existing private implementation with private deployment configuration removed.
+
+          ## Included
+          - Multi-host SSH/SFTP and native outbound Agent connections
+          - Explicit device pairing, user-approved autostart and remote terminal execution
+          - Web administration, file browsing/editing/search, chunked uploads, image results and audit logs
+          - MCP Streamable HTTP, stdio bridge, scoped tokens, OAuth/PKCE and optional dynamic client registration
+          - Docker Compose source installation, optional HTTPS, encrypted backup and restore
+
+          ## Installation
+          Download the source archive for this tag, extract it to a dedicated directory, and run:
+
+          ```bash
+          bash scripts/install.sh --source
+          ```
+
+          Requires Docker Engine/Desktop with Compose and OpenSSL. See the deployment and security documentation in the tagged source. Only manage devices you own or are authorized to administer.
+
+          ## Verification and scope
+          - Exact verified source commit: 44941d345a566d535f6acb22d035bc36d40bc6b5
+          - CI: https://github.com/xzcode/ex-commander/actions/runs/49240368148
+          - Source distribution under Apache-2.0. Third-party dependencies retain their own terms.
+          - This initial release provides source archives and local Docker builds, not signed installers or a published GHCR image. Cross-platform device validation, final brand assets and further UI iterations remain separate work.
+          - No private deployment endpoint, credential, operational data or private Git history is included.
+
+          首个公开源码版本，以原有私有版核心功能为发布范围。使用源码及 Docker Compose 安装；后续功能、独立安装包和界面优化另行迭代。
+          NOTES
+          gh release create "$TAG" --target "$SOURCE_SHA" --title "EX Commander $TAG" --notes-file /tmp/release-notes.md
+          gh release view "$TAG" --json url,isDraft,isPrerelease,tagName
