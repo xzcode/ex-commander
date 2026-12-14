@@ -92,3 +92,7 @@ bash rcm-upgrade.sh https://mcp.example.com
 现有用户级 `autostart.sh install` 默认设置 `NoNewPrivileges=true`，这个标志会阻止 sudo/suid 提权，**与是否存在 PTY 无关**。只有用户明确选择 `autostart.sh install-sudo` 并输入 `ENABLE_AGENT_SUDO`，才会用 `NoNewPrivileges=false` 重装并重启同一个普通用户 systemd 服务；不会代替 Linux 系统管理员配置 sudoers。后台「快速配对新设备 → Linux sudo（高级）」可直接复制命令。默认继续采用安全模式；更多说明见 [登录自启文档](AGENT_AUTOSTART.md)。
 
 公开版本需要在目标操作系统上独立验证，不能以既有部署记录代替验证。
+
+## Portable Agent manager
+
+See [Agent bundles](AGENT_BUNDLES.md) for bundled Node.js, local diagnostics, service management and explicit component updates. Existing pairing directories, credentials and advanced root instructions remain unchanged.

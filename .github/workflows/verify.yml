@@ -41,6 +41,11 @@ jobs:
         run: |
           for script in scripts/*.sh; do bash -n "$script"; done
           bash tests/deploy/deployment-fixture.sh
+      - name: Verify portable Agent manifest and packaging fixtures
+        run: |
+          node scripts/agent-manifest.mjs --check
+          node --test tests/agent/agentctl.test.mjs
+          python3 -B tests/agent/package-agent.test.py
       - name: Validate one-command installers
         run: |
           set -euo pipefail

@@ -58,3 +58,7 @@ Apache-2.0 — see [LICENSE](LICENSE). Third-party dependencies retain their own
 参见[品牌与语言](docs/BRANDING.md)和[第三方依赖许可声明](docs/DEPENDENCIES.md)。
 
 镜像安装、HTTPS、独立多实例与升级前备份请见[部署指南](docs/DEPLOYMENT.md)。预构建镜像须经过标签发行验证后才能提供。
+
+## 便携 Agent 安装包
+
+便携 Agent 包内含独立 Node.js 运行时，支持本地配对、诊断、自启动管理及显式更新。Linux、macOS、Windows 的 x64/arm64 归档包在验证后的版本标签发行流程中构建。详见[便携 Agent 说明](docs/AGENT_BUNDLES.md)。当前文档不代表安装包已经公开发布。

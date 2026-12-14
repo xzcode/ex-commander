@@ -62,3 +62,7 @@ Apache-2.0 — see [LICENSE](LICENSE). Third-party dependencies retain their own
 See [branding and localization](docs/BRANDING.md) and [third-party dependency notices](docs/DEPENDENCIES.md).
 
 See the [deployment guide](docs/DEPLOYMENT.md) for image mode, HTTPS, independent instances and backup-before-upgrade. Prebuilt images require a separately verified tagged publication.
+
+## Portable Agent packages
+
+The portable Agent bundle includes a private Node.js runtime and local pairing, diagnostics and lifecycle commands. Packages are built for Linux, macOS and Windows on x64/arm64 after a verified release tag. See [Agent bundles](docs/AGENT_BUNDLES.md) for the release gate, command reference and platform limitations. No published archive is implied by this documentation.

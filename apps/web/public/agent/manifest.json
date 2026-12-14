@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "protocol": "rcm-native-v1",
+  "minimumNode": "22.12.0",
+  "bundledNode": "24.22.3",
+  "files": {
+    "agentctl.mjs": {
+      "bytes": 12448,
+      "sha256": "afcd1de903f3482694fe159baa7e23baf2fb99515bd4b940649ce9095acea942"
+    },
+    "autostart-root.sh": {
+      "bytes": 6936,
+      "sha256": "662a8c53da711638641396efa244d019114b190dfcf885639626b3ec419a9c32"
+    },
+    "autostart.ps1": {
+      "bytes": 6575,
+      "sha256": "3e4b2253aac81a7cf1a3329a56c016a6918de364bf48237b7b77e44b40eb85c1"
+    },
+    "autostart.sh": {
+      "bytes": 9389,
+      "sha256": "a9178830612c9d710afa0688f3f89379417983977fae7894b32f7f22e5b1641f"
+    },
+    "bootstrap.ps1": {
+      "bytes": 3914,
+      "sha256": "50ad74edf7c66cb1951abffc692c7781a7a46b62a931279828c9e33bc36a3785"
+    },
+    "bootstrap.sh": {
+      "bytes": 5204,
+      "sha256": "16b74acb1083d590f4d259b701ae8df2f85049bfed70c99c047a968b4bbee6c1"
+    },
+    "native-pty.py": {
+      "bytes": 6812,
+      "sha256": "2a14226526f9dcd9c6fc2d84383e4c9ad5639be57674fbca05ad48f3594a0d57"
+    },
+    "quick-pair.mjs": {
+      "bytes": 10505,
+      "sha256": "c9c9f89c166fea3c07448623b167ea73bd0b5ac8fcd2de61909360bce6b8fd54"
+    },
+    "remote-commander-agent.mjs": {
+      "bytes": 6991,
+      "sha256": "d48f7b23c5f226b60c6c7dc6ded05e7edc5601fb29eeb1929f4950c0e6386d1a"
+    },
+    "remote-commander-native.mjs": {
+      "bytes": 27257,
+      "sha256": "1da77d7ec1fada4b47542e543069b0da41b47d42ad854b2e44968bb2918b393b"
+    },
+    "root-file-roots.sh": {
+      "bytes": 5750,
+      "sha256": "2d2f6f399f9b35492bb05d39c9e961be35c5a276027d2d7728ac9700e46f0c0d"
+    },
+    "upgrade.sh": {
+      "bytes": 6291,
+      "sha256": "9075493c7f9572c9fb81b10e76d2c6add36eba47565b2324140e476e409201be"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+name: Package verified portable Agents
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: ex-commander-agents-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a verified version tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          [[ "${tag#v}" == "$(node -p "require('./package.json').version")" ]]
+          sha=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$sha" origin/master
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/verify.yml/runs" \
+            -f head_sha="$sha" -f status=success -f per_page=100 |
+            jq -e --arg sha "$sha" 'any(.workflow_runs[]; .head_sha == $sha and .head_branch == "master" and .conclusion == "success")' >/dev/null
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify source manifest and offline packaging fixtures
+        run: |
+          node scripts/agent-manifest.mjs --check
+          node --test tests/agent/agentctl.test.mjs
+          python3 -B tests/agent/package-agent.test.py
+      - name: Build all six portable archives
+        run: |
+          set -euo pipefail
+          for target in linux-x64 linux-arm64 macos-x64 macos-arm64 windows-x64 windows-arm64; do
+            python3 -B scripts/package-agent.py --target "$target"
+          done
+          cd reports/agent-bundles
+          cat *.sha256 > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Smoke-test real bundled Linux x64 runtime
+        run: |
+          set -euo pipefail
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          tar -xzf reports/agent-bundles/*-linux-x64.tar.gz -C "$temp"
+          "$temp"/EX-Commander-Agent-*/ex-commander-agent version
+          "$temp"/EX-Commander-Agent-*/ex-commander-agent help
+      - name: Attach archives and checksums to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          if ! gh release view "$tag" --json isDraft >/dev/null 2>&1; then
+            gh release create "$tag" --verify-tag --draft --title "EX Commander $tag" \
+              --notes "Portable Agent archives for Linux, macOS and Windows. SHA-256 checksums are included. Linux x64 bundled runtime smoke-tested; other targets require native-device validation. Unsigned portable archives, not notarized or native installers."
+          fi
+          gh release view "$tag" --json isDraft --jq '.isDraft' | grep -Fx true
+          gh release upload "$tag" reports/agent-bundles/*
+          printf 'Six portable archives and SHA-256 checksums attached to the draft release. No public release was created by this job.\n' >> "$GITHUB_STEP_SUMMARY"
