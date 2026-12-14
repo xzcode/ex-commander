@@ -1,12 +1,12 @@
 # Roadmap / 开发路线图
 
-Status: M0 verified by public CI; M1 in progress. Milestones describe planned work, not completed public features.
+Status: M0 and M1 software regression verified by public CI; M2 deployment implementation awaiting regression verification. Milestones describe planned work, not completed public features.
 
 | Milestone | Scope | Status |
 |---|---|---|
 | M0 | Independent public history, source inventory, redaction and license review | Complete |
-| M1 | EX branding, bilingual docs, license and attribution | In progress — icon and notice validation pending |
-| M2 | Portable Docker Compose deployment, container images and guides | Planned |
+| M1 | EX branding, bilingual docs, license and attribution | Software CI passed — approved icon and release notice review remain open |
+| M2 | Portable Docker Compose deployment, container images and guides | Implemented; CI and tagged image publication pending |
 | M3 | Linux/macOS/Windows agent installation and lifecycle | Planned |
 | M4 | Web UX, themes and localization | Planned |
 | M5 | MCP transport and client compatibility | Planned |
@@ -19,6 +19,10 @@ Status: M0 verified by public CI; M1 in progress. Milestones describe planned wo
 | M12 | Multi-controller architecture and HA evaluation | Planned |
 
 M0 baseline: [public verification run](https://github.com/xzcode/ex-commander/actions/runs/48706453613) passed type-check, build, installer fixtures, unit/integration, browser and backup/restore verification. No production deployment or physical Windows/macOS device validation is implied.
+
+M1 regression: [public verification run](https://github.com/xzcode/ex-commander/actions/runs/49238873400) passed. Full feature-page localization belongs to M4; approved icon and release notice completeness remain outstanding.
+
+M2 local checks: shell syntax, isolated mocked install/upgrade/collision/recovery fixtures, and actual Compose configuration parsing for source and image + TLS modes passed. No deployment or registry publication was performed.
 
 ## M0 acceptance gates
 

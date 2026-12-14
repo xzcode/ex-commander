@@ -1,0 +1,107 @@
+name: Publish verified container image
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: ex-commander-image-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+      revision: ${{ steps.verify.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a versioned, successfully verified master commit
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          version="${tag#v}"
+          [[ "$version" == "$(node -p "require('./package.json').version")" ]]
+          sha=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$sha" origin/master
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/verify.yml/runs" \
+            -f head_sha="$sha" -f status=success -f per_page=100 |
+            jq -e --arg sha "$sha" 'any(.workflow_runs[]; .head_sha == $sha and .head_branch == "master" and .conclusion == "success")' >/dev/null
+          printf 'version=%s\nrevision=%s\n' "$version" "$sha" >> "$GITHUB_OUTPUT"
+  architecture-smoke:
+    needs: release-gate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux/amd64, linux/arm64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-gate.outputs.revision }}
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build and inspect image on requested architecture
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          docker buildx build --platform "$PLATFORM" --load -t ex-commander:smoke .
+          docker run --rm --platform "$PLATFORM" --entrypoint node ex-commander:smoke --input-type=module -e "
+            import { existsSync } from 'node:fs';
+            await import('ssh2'); await import('mongodb'); await import('@modelcontextprotocol/sdk/server/mcp.js');
+            for (const path of ['LICENSE','apps/server/dist/index.js','apps/web/dist/index.html','apps/web/dist/THIRD_PARTY_NOTICES.txt']) {
+              if (!existsSync(path)) throw Error('Missing image file: ' + path);
+            }
+            console.log('Image imports and distribution files verified on ' + process.arch);
+          "
+  publish:
+    needs: [release-gate, architecture-smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-gate.outputs.revision }}
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v6
+        id: build
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/xzcode/ex-commander:${{ needs.release-gate.outputs.version }}
+          labels: |
+            org.opencontainers.image.title=EX Commander
+            org.opencontainers.image.source=https://github.com/xzcode/ex-commander
+            org.opencontainers.image.licenses=Apache-2.0
+            org.opencontainers.image.version=${{ needs.release-gate.outputs.version }}
+            org.opencontainers.image.revision=${{ needs.release-gate.outputs.revision }}
+      - name: Record the immutable image reference
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          VERSION: ${{ needs.release-gate.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf '## EX Commander container image\n\nVersion: %s\n\nPinned reference: ghcr.io/xzcode/ex-commander@%s\n' "$VERSION" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Confirm registry package visibility before documenting anonymous public pulls.\n' >> "$GITHUB_STEP_SUMMARY"

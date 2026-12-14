@@ -21,8 +21,7 @@
 需要 Docker Engine、Docker Compose 和 OpenSSL。请先阅读安全文档，并使用可信源码。
 
 ```bash
-bash scripts/init.sh
-bash scripts/deploy.sh
+bash scripts/install.sh --source
 ```
 
 默认入口为 http://localhost:3100。初始账户为 `admin`，随机生成的密码位于受保护的 `secrets/admin_password` 文件中。不要提交密钥或密码。对外访问需要配置自己的 HTTPS 域名，详见[部署文档](docs/DEPLOYMENT.md)，不要暴露 MongoDB。
@@ -57,3 +56,5 @@ npm test
 Apache-2.0 — see [LICENSE](LICENSE). Third-party dependencies retain their own licenses.
 
 参见[品牌与语言](docs/BRANDING.md)和[第三方依赖许可声明](docs/DEPENDENCIES.md)。
+
+镜像安装、HTTPS、独立多实例与升级前备份请见[部署指南](docs/DEPLOYMENT.md)。预构建镜像须经过标签发行验证后才能提供。

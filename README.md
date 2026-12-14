@@ -21,8 +21,7 @@ Self-hosted remote computer management for AI agents and human operators.
 Prerequisites: Docker Engine, Docker Compose, OpenSSL. Use a trusted checkout and review the security guidance.
 
 ```bash
-bash scripts/init.sh
-bash scripts/deploy.sh
+bash scripts/install.sh --source
 ```
 
 The default origin is http://localhost:3100. The bootstrap username is `admin`; the generated password is in the protected deployment file `secrets/admin_password`. Never commit secrets. For remote access configure your own HTTPS origin in `.env` and consult [Deployment](docs/DEPLOYMENT.md). Keep MongoDB private.
@@ -61,3 +60,5 @@ This source snapshot is not a claim of production readiness or cross-platform ve
 Apache-2.0 — see [LICENSE](LICENSE). Third-party dependencies retain their own licenses.
 
 See [branding and localization](docs/BRANDING.md) and [third-party dependency notices](docs/DEPENDENCIES.md).
+
+See the [deployment guide](docs/DEPLOYMENT.md) for image mode, HTTPS, independent instances and backup-before-upgrade. Prebuilt images require a separately verified tagged publication.

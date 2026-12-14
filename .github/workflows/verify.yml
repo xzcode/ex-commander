@@ -37,6 +37,10 @@ jobs:
           mkdir -p reports
           npm run typecheck 2>&1 | tee reports/typecheck.log
           npm run build 2>&1 | tee reports/build.log
+      - name: Verify deployment scripts without touching real hosts
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          bash tests/deploy/deployment-fixture.sh
       - name: Validate one-command installers
         run: |
           set -euo pipefail
@@ -115,10 +119,14 @@ jobs:
         run: |
           set -euo pipefail
           docker build -t ex-commander:0.1.0 .
-          bash scripts/init.sh
+          bash scripts/install.sh --source --project ex-commander-ci --configure-only
           docker compose config --quiet
-          docker compose up -d --no-build
-          docker network connect remote-commander_default rcm-ssh-fixture
+          sed -i 's/^COMPOSE_FILE=compose.yaml$/COMPOSE_FILE=compose.yaml:compose.image.yaml/' .env
+          sed -i 's/^OAUTH_REDIRECT_HOSTS=$/OAUTH_REDIRECT_HOSTS=chatgpt.com/' .env
+          printf 'RCM_IMAGE=ex-commander:0.1.0\n' >> .env
+          docker compose config --format json | node -e "const fs=require('fs'); const x=JSON.parse(fs.readFileSync(0,'utf8')); if(x.services.server.build || x.services.server.image !== 'ex-commander:0.1.0' || x.services.mongo.ports?.length) process.exit(1)"
+          docker compose up -d --no-build --wait --wait-timeout 180
+          docker network connect ex-commander-ci_default rcm-ssh-fixture
           for i in $(seq 1 60); do
             if curl -fsS http://localhost:3100/health/ready > reports/health.json; then break; fi
             sleep 2

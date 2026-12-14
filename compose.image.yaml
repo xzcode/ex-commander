@@ -1,0 +1,6 @@
+# Compose >= 2.24.4. Persist this overlay in COMPOSE_FILE.
+services:
+  server:
+    build: !reset null
+    image: ${RCM_IMAGE:?Set RCM_IMAGE to a trusted pinned image reference}
+    pull_policy: missing
