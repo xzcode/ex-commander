@@ -6,7 +6,7 @@ import { Ssh } from './ssh.js';
 import { type Host } from './domain.js';
 
 const [command, argument, ...flags] = process.argv.slice(2);
-const help = `Remote Commander CLI\n  config-validate             Validate configuration and key format\n  doctor                      Check database and schema without probing SSH hosts\n  migrate                     Apply the current version's idempotent indexes\n  backup <file.rcmb>           Encrypted offline backup (controller must be stopped)\n  restore <file.rcmb> [--replace]  Verified offline restore; leaves maintenance enabled\n  host-probe <host-id>         Explicit SSH authentication and fingerprint probe\n\nBackup commands require BACKUP_PASSPHRASE_FILE. Never pass passwords in command arguments.\n`;
+const help = `EX Commander CLI\n  config-validate             Validate configuration and key format\n  doctor                      Check database and schema without probing SSH hosts\n  migrate                     Apply the current version's idempotent indexes\n  backup <file.rcmb>           Encrypted offline backup (controller must be stopped)\n  restore <file.rcmb> [--replace]  Verified offline restore; leaves maintenance enabled\n  host-probe <host-id>         Explicit SSH authentication and fingerprint probe\n\nBackup commands require BACKUP_PASSPHRASE_FILE. Never pass passwords in command arguments.\n`;
 if (!command || command === 'help') { process.stdout.write(help); process.exit(0); }
 const config = loadConfig();
 if (command === 'config-validate') { process.stdout.write(JSON.stringify({ valid: true, origin: config.origin, keyFingerprint: sha256(config.masterKey).slice(0, 16) }) + '\n'); process.exit(0); }

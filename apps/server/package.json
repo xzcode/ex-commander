@@ -1,5 +1,5 @@
 {
-  "name": "@remote-commander/server", "version": "0.1.0", "private": true, "type": "module",
+  "name": "@remote-commander/server", "version": "0.1.0", "license": "Apache-2.0", "private": true, "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts", "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",

@@ -55,3 +55,5 @@ npm test
 ## License / 许可证
 
 Apache-2.0 — see [LICENSE](LICENSE). Third-party dependencies retain their own licenses.
+
+参见[品牌与语言](docs/BRANDING.md)和[第三方依赖许可声明](docs/DEPENDENCIES.md)。

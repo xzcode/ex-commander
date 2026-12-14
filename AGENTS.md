@@ -1,4 +1,4 @@
-# Remote Commander development contract
+# EX Commander development contract
 
 - Scope: this repository only. Do not modify services or files belonging to other projects.
 - Product: Desktop Commander-style SSH/SFTP multi-host MCP, MongoDB 8, Vue 3 management UI.

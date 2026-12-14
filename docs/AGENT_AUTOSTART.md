@@ -1,4 +1,4 @@
-# Remote Commander Agent：登录自启动与断线重连
+# EX Commander Agent：登录自启动与断线重连
 
 **现有 Agent 已内置 WebSocket 自动重连**，服务器恢复或网络重新可用后会尝试重新上线。若要在电脑重启、用户重新登录或者 Agent 意外退出后仍恢复连接，需要操作系统管理登录启动项。
 
@@ -127,4 +127,4 @@ bash rcm-autostart.sh install-sudo
 
 恢复默认安全模式时，同一普通用户执行 `bash rcm-autostart.sh install`，输入 `YES`，会重新设置 `NoNewPrivileges=true` 并重启服务。用 `bash rcm-autostart.sh status` 查看当前模式。macOS 使用用户级 LaunchAgent，没有这个 systemd 选项；Windows 终端仍为非 PTY 模式。
 
-注意：当 MCP Token 具有动态全部服务器的 `exec` 权限，或某客户端对该主机有 `exec` 权限时，启用 sudo 兼容模式会进一步放大可执行操作的权限范围。更安全的无人值守策略是精确 sudoers 规则和 `sudo -n`；如需要密码，请通过 Remote Commander **浏览器终端**输入，不要把密码放入 ChatGPT 对话或 MCP 请求参数。
+注意：当 MCP Token 具有动态全部服务器的 `exec` 权限，或某客户端对该主机有 `exec` 权限时，启用 sudo 兼容模式会进一步放大可执行操作的权限范围。更安全的无人值守策略是精确 sudoers 规则和 `sudo -n`；如需要密码，请通过 EX Commander **浏览器终端**输入，不要把密码放入 ChatGPT 对话或 MCP 请求参数。

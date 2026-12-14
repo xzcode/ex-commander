@@ -118,7 +118,7 @@ const commands = {
       <el-tab-pane label="sudo 权限（高级）" name="sudo">
         <div class="help-topic-heading">
           <h3>让 agent 账号按需使用 sudo</h3>
-          <p>Agent 仍以普通用户身份运行。操作系统的 sudoers 决定实际管理员权限，Remote Commander 不会自动修改系统账号或授予 root。</p>
+          <p>Agent 仍以普通用户身份运行。操作系统的 sudoers 决定实际管理员权限，EX Commander 不会自动修改系统账号或授予 root。</p>
         </div>
         <el-alert type="warning" show-icon :closable="false" title="启用 sudo 会扩大远程终端可执行的操作范围。请仅给可信 MCP 客户端授予 exec，并在主机管理中单独开启 allowExec。" />
 
@@ -182,7 +182,7 @@ const commands = {
 
         <el-collapse class="help-faq" accordion>
           <el-collapse-item name="offline" title="Agent 显示离线 / 退出 SSH 后就断开">
-            <p>确认设备没关机、能访问 Remote Commander HTTPS 地址，并在原配对的 <code>agent</code> 账号下检查用户服务。不要以 root 执行普通用户自启脚本。</p>
+            <p>确认设备没关机、能访问 EX Commander HTTPS 地址，并在原配对的 <code>agent</code> 账号下检查用户服务。不要以 root 执行普通用户自启脚本。</p>
             <HelpCommand command-id="help-agent-diagnose" title="在原配对账号下检查" :command="commands.diagnose" />
             <p class="hint">如没有安装服务，回「创建 Agent 账号与配对」查看第 5 步；系统未运行 systemd 的设备不适用 loginctl。</p>
           </el-collapse-item>

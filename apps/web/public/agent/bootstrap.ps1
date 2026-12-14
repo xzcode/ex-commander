@@ -1,11 +1,11 @@
-# Remote Commander PowerShell bootstrap — no elevation, system PATH change, SSH or execution-policy change.
+# EX Commander PowerShell bootstrap — no elevation, system PATH change, SSH or execution-policy change.
 param([Parameter(Mandatory=$true)][string]$ControllerUrl)
 $ErrorActionPreference = 'Stop'
 if ($ControllerUrl -notmatch '^https://[A-Za-z0-9.-]+(:\d{1,5})?$' -and
     $ControllerUrl -notmatch '^http://(localhost|127\.0\.0\.1)(:\d{1,5})?$') {
-  throw 'Provide a trusted HTTPS Remote Commander origin'
+  throw 'Provide a trusted HTTPS EX Commander origin'
 }
-Write-Host '== Remote Commander · 一条命令接入 =='
+Write-Host '== EX Commander · 一条命令接入 =='
 Write-Host "控制中心：$ControllerUrl"
 
 function Test-NodeRuntime([string]$Executable) {

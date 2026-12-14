@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remote Commander one-command bootstrap; the explicit Linux root-once mode requires sudo.
+# EX Commander one-command bootstrap; the explicit Linux root-once mode requires sudo.
 set -Eeuo pipefail
 umask 077
 controller="${1:-}"
@@ -24,10 +24,10 @@ if [[ "$mode" == "--linux-root-once" ]]; then
 fi
 if [[ ! "$controller" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]] &&
    [[ ! "$controller" =~ ^http://(localhost|127[.]0[.]0[.]1)(:[0-9]{1,5})?$ ]]; then
-  printf 'Provide a trusted HTTPS Remote Commander origin.\n' >&2; exit 2
+  printf 'Provide a trusted HTTPS EX Commander origin.\n' >&2; exit 2
 fi
 command -v curl >/dev/null 2>&1 || { echo 'curl is required.' >&2; exit 2; }
-echo '== Remote Commander · 一条命令接入 =='
+echo '== EX Commander · 一条命令接入 =='
 echo "控制中心：$controller"
 check_node() {
   local exe="$1"

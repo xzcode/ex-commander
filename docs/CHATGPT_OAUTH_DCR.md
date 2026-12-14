@@ -2,7 +2,7 @@
 
 ## ChatGPT one-step OAuth client registration
 
-Remote Commander supports **OAuth 2.1 Authorization Code + S256 PKCE**, and can register the ChatGPT MCP connector automatically with **Dynamic Client Registration (DCR)**. The public authorization server advertises the URL in the `registration_endpoint` field of `/.well-known/oauth-authorization-server`, but **only when an explicit redirect-domain allowlist is configured**.
+EX Commander supports **OAuth 2.1 Authorization Code + S256 PKCE**, and can register the ChatGPT MCP connector automatically with **Dynamic Client Registration (DCR)**. The public authorization server advertises the URL in the `registration_endpoint` field of `/.well-known/oauth-authorization-server`, but **only when an explicit redirect-domain allowlist is configured**.
 
 
 For other deployments, explicitly configure:
@@ -17,15 +17,15 @@ This enables `POST https://mcp.example.com/oauth/register`, returning a public `
 - `https://chatgpt.com/connector/oauth/{callback_id}`
 - `https://chatgpt.com/connector_platform_oauth_redirect`
 
-All other registered hosts, lookalike hostnames, userinfo, hash fragments, unexpected ports or unrecognized ChatGPT callback paths are rejected. DCR uses rate limits and does not grant any server access by itself: the user must subsequently sign in to Remote Commander and explicitly approve requested read/write/exec permissions. The normal Web administrator OAuth client registration remains available as a fallback.
+All other registered hosts, lookalike hostnames, userinfo, hash fragments, unexpected ports or unrecognized ChatGPT callback paths are rejected. DCR uses rate limits and does not grant any server access by itself: the user must subsequently sign in to EX Commander and explicitly approve requested read/write/exec permissions. The normal Web administrator OAuth client registration remains available as a fallback.
 
 ### Create a ChatGPT plugin
 
 1. Open ChatGPT Plugins → add a custom MCP server.
-2. Name it (for example, `Remote Commander`) and enter **Server URL**:
+2. Name it (for example, `EX Commander`) and enter **Server URL**:
    `https://mcp.example.com/mcp`
 3. Choose **OAuth** and in advanced registration select **Dynamic Client Registration (DCR)**. Do **not** fill in a client ID or client secret.
-4. Confirm the plugin's risk prompt. When ChatGPT requests authorization, sign in to the Remote Commander browser interface.
+4. Confirm the plugin's risk prompt. When ChatGPT requests authorization, sign in to the EX Commander browser interface.
 5. Review the scopes and hosts. Choose static server grants, or administrator-only dynamic-all grants for **trusted** clients, and explicitly consent. Be especially careful with `exec` on a root Agent.
 
 ChatGPT uses its own callback and performs PKCE. You do not need to manually copy a callback URL or register a client ID when choosing DCR. The URL above is the MCP endpoint; it is **not** an OAuth callback URL.

@@ -5,6 +5,8 @@ COPY apps/server/package.json apps/server/package.json
 COPY apps/web/package.json apps/web/package.json
 RUN npm ci --no-audit --no-fund
 COPY apps ./apps
+COPY scripts/third-party-notices.mjs ./scripts/third-party-notices.mjs
+COPY LICENSE ./LICENSE
 RUN npm run build
 
 FROM node:22-bookworm-slim AS runtime
@@ -14,6 +16,7 @@ COPY package.json package-lock.json ./
 COPY apps/server/package.json apps/server/package.json
 COPY apps/web/package.json apps/web/package.json
 RUN npm ci --omit=dev --workspace=apps/server --no-audit --no-fund && npm cache clean --force
+COPY LICENSE ./LICENSE
 COPY --from=build /app/apps/server/dist ./apps/server/dist
 COPY --from=build /app/apps/web/dist ./apps/web/dist
 USER node

@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-This feature adds an explicit, optional **dynamic all servers** authorization policy to Remote Commander for administrator-owned personal MCP tokens and administrator-approved OAuth consents. Existing fixed-host grants and the existing **bulk select all current hosts** preset continue to work without modification.
+This feature adds an explicit, optional **dynamic all servers** authorization policy to EX Commander for administrator-owned personal MCP tokens and administrator-approved OAuth consents. Existing fixed-host grants and the existing **bulk select all current hosts** preset continue to work without modification.
 
 Dynamic grants are a capability mask (`read`, `write`, `exec`) stored in the token, not a list of host IDs. When an authorized administrator adds a new server, the same token can access it immediately without reissuing credentials, subject to normal host state and capability enforcement.
 

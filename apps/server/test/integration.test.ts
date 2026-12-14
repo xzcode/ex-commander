@@ -468,7 +468,7 @@ test('isolated MongoDB, SSH/SFTP, HTTP, MCP, OAuth and encrypted migration', { t
       assert.equal(rejected.statusCode, 401, rejected.body);
       const pairingPage = await request('GET', '/pair/');
       assert.equal(pairingPage.statusCode, 200, pairingPage.body);
-      assert.match(pairingPage.body, /Remote Commander/);
+      assert.match(pairingPage.body, /EX Commander/);
       assert.equal((await request('GET', '/agent/quick-pair.mjs')).statusCode, 200);
     });
     await t.test('SSH-free native Agent pairs, manages files, searches, and runs permitted commands', { timeout: 90000 }, async () => {

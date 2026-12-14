@@ -1,6 +1,6 @@
-# Remote Commander outbound Agent
+# EX Commander outbound Agent
 
-This standalone Node.js 22+ script lets a private/NAT host **initiate** an authenticated WebSocket connection to Remote Commander over HTTPS, then relays multiplexed SSH connections to a **local loopback SSH server**. No inbound ports or fixed public IP are required on the target host.
+This standalone Node.js 22+ script lets a private/NAT host **initiate** an authenticated WebSocket connection to EX Commander over HTTPS, then relays multiplexed SSH connections to a **local loopback SSH server**. No inbound ports or fixed public IP are required on the target host.
 
 The Agent is intentionally a transport, **not a second privileged command runner**. The controller must still authenticate with the target's existing SSH username/credential, verify the pinned SSH host key, and enforce per-host `read`/`write`/`exec` grants. Keep SSH `exec` disabled on hosts that only need file operations.
 

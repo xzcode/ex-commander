@@ -117,7 +117,7 @@ case "$action" in
     body="$(cat <<EOF
 $marker
 [Unit]
-Description=Remote Commander explicitly privileged root Agent ($host)
+Description=EX Commander explicitly privileged root Agent ($host)
 After=network-online.target
 Wants=network-online.target
 

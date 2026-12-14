@@ -7,9 +7,9 @@ on:
     paths-ignore: ['docs/**', 'README.md', 'README.zh-CN.md', 'AGENTS.md']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: remote-commander-verify-${{ github.ref }}
+  group: ex-commander-verify-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   verify:
@@ -24,19 +24,13 @@ jobs:
           --health-interval 10s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install dependencies and bootstrap lockfile once
-        run: |
-          if [[ -f package-lock.json ]]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
-          if ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add package-lock.json
-            git commit -m 'build: lock verified dependency resolution [skip ci]'
-            git push origin HEAD:master
-          fi
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
       - name: Type-check and build all application modules
         run: |
           set -o pipefail
@@ -160,7 +154,7 @@ jobs:
         run: |
           mkdir -p reports
           git rev-parse HEAD > reports/source-commit.txt
-          git archive --format=tar.gz HEAD > reports/remote-commander-source.tar.gz
+          git archive --format=tar.gz HEAD > reports/ex-commander-source.tar.gz
           docker compose ps > reports/compose-status.txt 2>&1 || true
       # Artifact upload is disabled while the repository's GitHub Actions storage quota is exhausted.
       # Logs and the job summary remain available on the workflow run page.
@@ -168,7 +162,7 @@ jobs:
         if: always()
         run: |
           {
-            echo '## Remote Commander verification'
+            echo '## EX Commander verification'
             echo 'Source: '"`git rev-parse --short HEAD`"''
             for name in typecheck build unit integration browser; do
               if [ -f "reports/$name.log" ]; then

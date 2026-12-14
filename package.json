@@ -1,8 +1,9 @@
 {
-  "name": "ex-commander", "version": "0.1.0", "private": true, "type": "module",
+  "name": "ex-commander", "version": "0.1.0", "license": "Apache-2.0", "private": true, "type": "module",
   "workspaces": ["apps/server", "apps/web"], "engines": { "node": ">=22.16.0" },
   "scripts": {
-    "build": "npm run build -w apps/server && npm run build -w apps/web",
+    "build": "npm run build -w apps/server && npm run build -w apps/web && node scripts/third-party-notices.mjs apps/web/dist/THIRD_PARTY_NOTICES.txt",
+    "notices": "node scripts/third-party-notices.mjs",
     "typecheck": "npm run typecheck --workspaces", "test": "npm run test -w apps/server",
     "test:integration": "npm run test:integration -w apps/server",
     "test:browser": "playwright test -c tests/browser/playwright.config.ts",

@@ -8,7 +8,7 @@
 
 ## 最简首次配对
 
-1. 在 [Remote Commander 后台](https://mcp.example.com/) 的「主机管理」点击 **快速配对新设备**，为设备命名并生成一次性邀请链接（15 分钟内有效）。
+1. 在 [EX Commander 后台](https://mcp.example.com/) 的「主机管理」点击 **快速配对新设备**，为设备命名并生成一次性邀请链接（15 分钟内有效）。
 2. 在**要接入的电脑本机**打开链接，直接复制页面显示的**一条 macOS/Linux 或 PowerShell 命令**运行。启动脚本会自动检测 Node.js 22.12+；不存在时明确询问授权，从 nodejs.org 下载官方 Node.js 24.22.3、校验 SHA-256，并安装在当前用户目录。无需手动先安装 Node、sudo 或管理员权限。随后启动配对程序。
 3. 设备所有者在本机终端输入 **YES** 表示明确授权，粘贴页面的临时配对码。
 4. 目标电脑显示六位确认码。管理员在后台输入并审批。未审批前，设备不能被控制。
@@ -83,7 +83,7 @@ less rcm-upgrade.sh
 bash rcm-upgrade.sh https://mcp.example.com
 ```
 
-脚本检查配对用户和源地址，要求输入 `UPGRADE_AGENT`，下载两份源码、完成 Node/Python 语法校验，再备份旧版 Agent 并原子替换文件。只重启当前用户受 Remote Commander 管理的 systemd 用户服务或 macOS LaunchAgent；未配置自启时须自行重启原来启动的 Node 进程。下载或验证失败不会删除配对 Token，旧版备份保存在同一设备目录。
+脚本检查配对用户和源地址，要求输入 `UPGRADE_AGENT`，下载两份源码、完成 Node/Python 语法校验，再备份旧版 Agent 并原子替换文件。只重启当前用户受 EX Commander 管理的 systemd 用户服务或 macOS LaunchAgent；未配置自启时须自行重启原来启动的 Node 进程。下载或验证失败不会删除配对 Token，旧版备份保存在同一设备目录。
 
 **sudo 安全建议：** PTY 支持在浏览器输入 sudo 密码，前提是 `agent` 用户已由系统管理员配置 sudo 权限、具有有效密码且 sudo 策略允许交互。**不要把 sudo 密码放入 ChatGPT 对话、MCP 工具参数或脚本。** 若自动化确实需要 sudo，建议用单独精确的 sudoers 规则、`sudo -n` 执行，避免 `NOPASSWD: ALL`。所有操作依然要求主机 `allowExec` 和调用者的 `exec` 授权。
 

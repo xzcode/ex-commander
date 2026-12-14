@@ -1,11 +1,11 @@
 # Roadmap / 开发路线图
 
-Status: M0 source migration in progress; verification pending. Milestones describe planned work, not completed public features.
+Status: M0 verified by public CI; M1 in progress. Milestones describe planned work, not completed public features.
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M0 | Independent public history, source inventory, redaction and license review | In progress |
-| M1 | EX branding, bilingual docs, license and attribution | Planned |
+| M0 | Independent public history, source inventory, redaction and license review | Complete |
+| M1 | EX branding, bilingual docs, license and attribution | In progress — icon and notice validation pending |
 | M2 | Portable Docker Compose deployment, container images and guides | Planned |
 | M3 | Linux/macOS/Windows agent installation and lifecycle | Planned |
 | M4 | Web UX, themes and localization | Planned |
@@ -17,6 +17,8 @@ Status: M0 source migration in progress; verification pending. Milestones descri
 | M10 | Public v1.0.0 | Planned |
 | M11 | EX Pilot integration | Planned |
 | M12 | Multi-controller architecture and HA evaluation | Planned |
+
+M0 baseline: [public verification run](https://github.com/xzcode/ex-commander/actions/runs/48706453613) passed type-check, build, installer fixtures, unit/integration, browser and backup/restore verification. No production deployment or physical Windows/macOS device validation is implied.
 
 ## M0 acceptance gates
 

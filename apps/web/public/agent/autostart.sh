@@ -166,7 +166,7 @@ EOF
         body="$(cat <<EOF
 $marker
 [Unit]
-Description=Remote Commander Agent ($host)
+Description=EX Commander Agent ($host)
 After=network-online.target
 Wants=network-online.target
 

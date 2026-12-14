@@ -59,3 +59,5 @@ This source snapshot is not a claim of production readiness or cross-platform ve
 ## License / 许可证
 
 Apache-2.0 — see [LICENSE](LICENSE). Third-party dependencies retain their own licenses.
+
+See [branding and localization](docs/BRANDING.md) and [third-party dependency notices](docs/DEPENDENCIES.md).

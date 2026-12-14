@@ -31,6 +31,39 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: '欢迎回来，admin' })).toBeVisible();
 });
+test('EX Commander console follows browser language and persists language preference', async ({ page }) => {
+  await expect(page).toHaveTitle('EX Commander');
+  const picker = page.getByTestId('language-preference');
+  await expect(picker).toHaveValue('auto');
+  await picker.selectOption('en');
+  await expect(page.getByRole('heading', { name: 'Welcome back, admin' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hosts', exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.reload();
+  await expect(page.getByTestId('language-preference')).toHaveValue('en');
+  await expect(page.getByRole('heading', { name: 'Welcome back, admin' })).toBeVisible();
+  await page.getByTestId('language-preference').selectOption('zh-CN');
+  await expect(page.getByRole('heading', { name: '欢迎回来，admin' })).toBeVisible();
+  await page.getByTestId('language-preference').selectOption('auto');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+});
+
+test('fresh English browser has English login and persistent Chinese override', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'en-US', baseURL: 'http://localhost:3100' });
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'EX Commander' })).toBeVisible();
+    await expect(page.getByLabel('Username', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await page.getByTestId('language-preference').selectOption('zh-CN');
+    await expect(page.getByLabel('用户名', { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId('language-preference')).toHaveValue('zh-CN');
+    await expect(page.getByRole('button', { name: '登录控制台' })).toBeVisible();
+  } finally { await context.close(); }
+});
+
 test('browser login form accepts valid administrator credentials', async ({ page }) => {
   await page.context().clearCookies();
   await page.goto('/');

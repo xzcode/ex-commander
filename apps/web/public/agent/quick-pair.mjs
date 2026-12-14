@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Remote Commander one-link Native Agent pairing, Node.js 22+.
+// EX Commander one-link Native Agent pairing, Node.js 22+.
 // Ordinary mode is unprivileged. Explicit Linux root-once mode uses sudo and separate confirmation.
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
@@ -19,7 +19,7 @@ if (Number(process.versions.node.split('.')[0]) < 22) throw Error('Node.js 22+ r
 const platform = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : 'linux';
 const home = rootOneShot ? os.userInfo().homedir : os.homedir(), username = os.userInfo().username;
 const dataDir = join(home, '.config', 'remote-commander-agent');
-const log = message => console.log('[Remote Commander] ' + message);
+const log = message => console.log('[EX Commander] ' + message);
 const rl = createInterface({ input: stdin, output: stdout, terminal: Boolean(stdin.isTTY) });
 async function ask(question) { return (await rl.question(question)).trim(); }
 const toRemotePath = (p) => platform === 'windows' ? '/' + p.replaceAll('\\', '/') : p;
@@ -56,7 +56,7 @@ try {
     const syntax = spawnSync('bash', ['-n'], { input: rootAutostartSource, encoding: 'utf8', timeout: 5000 });
     if (syntax.error || syntax.status !== 0) throw Error('root systemd 安装脚本语法检查失败');
   }
-  console.log('\n==== Remote Commander · 原生 Agent 快速配对 ====');
+  console.log('\n==== EX Commander · 原生 Agent 快速配对 ====');
   log('自托管控制中心：' + controller.origin);
   log('设备：' + os.hostname() + ' · ' + platform + ' · ' + username);
   log(rootOneShot
@@ -76,7 +76,7 @@ try {
     if (await ask('明确允许以 root 身份配对？请输入 PAIR_AS_ROOT：') !== 'PAIR_AS_ROOT')
       throw Error('未明确授权 root Agent 配对');
   }
-  if (!rootOneShot && await ask('明确授权这台设备接受 Remote Commander 管理？输入 YES：') !== 'YES')
+  if (!rootOneShot && await ask('明确授权这台设备接受 EX Commander 管理？输入 YES：') !== 'YES')
     throw Error('用户未授权，配对取消');
   const code = await ask('粘贴邀请网页中的一次性配对码：');
   const match = /^([0-9a-f-]{36})\.([A-Za-z0-9_-]{43})$/.exec(code);
@@ -152,6 +152,6 @@ try {
     child.once('exit', code => { process.exitCode = code ?? 0; });
   }
 } catch (e) {
-  rl.close(); console.error('[Remote Commander] ' + (e instanceof Error ? e.message : '配对失败'));
+  rl.close(); console.error('[EX Commander] ' + (e instanceof Error ? e.message : '配对失败'));
   process.exitCode = 1;
 }
